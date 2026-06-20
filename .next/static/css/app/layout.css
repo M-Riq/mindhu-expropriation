@@ -559,6 +559,15 @@ video {
 .top-1\/2 {
   top: 50%;
 }
+.top-5 {
+  top: 1.25rem;
+}
+.-top-3 {
+  top: -0.75rem;
+}
+.top-10 {
+  top: 2.5rem;
+}
 .z-20 {
   z-index: 20;
 }
@@ -650,6 +659,9 @@ video {
 }
 .mt-\[-14px\] {
   margin-top: -14px;
+}
+.mt-10 {
+  margin-top: 2.5rem;
 }
 .block {
   display: block;
@@ -1289,11 +1301,17 @@ video {
 .pr-8 {
   padding-right: 2rem;
 }
+.pt-10 {
+  padding-top: 2.5rem;
+}
 .pt-5 {
   padding-top: 1.25rem;
 }
 .pt-6 {
   padding-top: 1.5rem;
+}
+.pt-28 {
+  padding-top: 7rem;
 }
 .text-left {
   text-align: left;

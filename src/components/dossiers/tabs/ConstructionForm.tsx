@@ -417,7 +417,7 @@ export function ConstructionForm({ dossierId, construction, priceRefs, deprRefs,
           </div>
 
           {/* Sticky evaluation panel */}
-          <div className="p-4 border-t border-gray-200 bg-gray-50 md:w-72 md:flex-shrink-0 md:border-l md:border-t-0 md:border-gray-200 md:bg-gray-50 md:p-5 md:overflow-y-auto">
+          <div className="mt-10 border-t border-gray-200 bg-gray-50 md:w-72 md:flex-shrink-0 md:border-l md:border-t-0 md:border-gray-200 md:bg-gray-50 md:p-5 md:overflow-y-auto">
             <div className="sticky top-0">
               <div className="flex items-center gap-2 mb-4">
                 <Calculator size={16} className="text-[#0B5D3B]" />
