@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase/supabase';
 import type { Construction, ConstructionPhoto, DepreciationReference, PriceReference } from '@/types';
 import {
   evaluateConstruction,

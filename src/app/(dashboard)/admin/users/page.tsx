@@ -5,12 +5,13 @@ import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
 import { Modal } from '@/components/ui/Modal';
 import { roleBadge } from '@/components/ui/Badge';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase/supabase';
 import type { Profile, UserRole } from '@/types';
 import { Plus, Search, Edit2, Trash2, Users, Mail, ChevronDown } from 'lucide-react';
-
+import { ProtectedPage } from '@/auth/protectPage';
 interface UserWithEmail extends Profile {
   email?: string;
+  
 }
 
 interface FormData {
@@ -19,9 +20,11 @@ interface FormData {
   password: string;
   role: UserRole;
   phone: string;
+  status: "active" | "inactive";
 }
 
-const emptyForm: FormData = { full_name: '', email: '', password: '', role: 'field_agent', phone: '' };
+
+const emptyForm: FormData = { full_name: '', email: '', password: '', role: 'field_agent', phone: '',status:"active" };
 const ROLES: { value: UserRole; label: string }[] = [
   { value: 'field_agent', label: 'Agent de terrain' },
   { value: 'supervisor', label: 'Superviseur' },
@@ -41,9 +44,23 @@ export default function UsersPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   async function load() {
-    const { data } = await supabase.from('profiles').select('*').order('full_name');
-    setUsers((data as UserWithEmail[]) ?? []);
-    setLoading(false);
+      setLoading(true);
+      try {
+        const response = await fetch("/api/users");
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message);
+        }
+
+        setUsers(result.users);
+
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
   }
 
   useEffect(() => { load(); }, []);
@@ -57,7 +74,7 @@ export default function UsersPage() {
 
   function openEdit(u: UserWithEmail) {
     setEditUser(u);
-    setForm({ full_name: u.full_name, email: '', password: '', role: u.role, phone: u.phone ?? '' });
+    setForm({ full_name: u.full_name, email: '', password: '',role: u.role, phone: u.phone ?? '', status: u.status});
     setError('');
     setModalOpen(true);
   }
@@ -67,54 +84,87 @@ export default function UsersPage() {
     setSaving(true);
 
     if (editUser) {
-      const { error: err } = await supabase
-        .from('profiles')
-        .update({ full_name: form.full_name, role: form.role, phone: form.phone || null })
-        .eq('id', editUser.id);
-      if (err) { setError(err.message); setSaving(false); return; }
+      const response = await fetch(`/api/users/${editUser.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          fullName: form.full_name,
+          email: form.email,
+          phone: form.phone,
+          role: form.role,
+          status: form.status,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setError(result.message);
+        setSaving(false);
+        return;
+      }
+      
     } else {
-      const { data, error: signupErr } = await supabase.auth.admin.createUser({
+      const response = await fetch("/api/users/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        fullName: form.full_name,
         email: form.email,
         password: form.password,
-        email_confirm: true,
-        user_metadata: { full_name: form.full_name },
-      }).catch(() => ({ data: null, error: { message: 'Opération non autorisée via le client' } }));
+        role: form.role,
+        phone: form.phone,
+      }),
+      });
 
-      if (signupErr || !data?.user) {
-        const { error: err } = await supabase.from('profiles').upsert({
-          id: crypto.randomUUID(),
-          full_name: form.full_name,
-          role: form.role,
-          phone: form.phone || null,
-        });
-        if (err) { setError(err.message); setSaving(false); return; }
-      } else {
-        await supabase.from('profiles').upsert({ id: data.user.id, full_name: form.full_name, role: form.role, phone: form.phone || null });
-      }
+       const result = await response.json();
+
+        if (!response.ok) {
+          setError(result.error ?? "Impossible de créer l'utilisateur");
+          setSaving(false);
+          return;
+        }
     }
 
     setSaving(false);
     setModalOpen(false);
-    load();
+    await load();
   }
 
   async function remove(id: string) {
-    await supabase.from('profiles').delete().eq('id', id);
+    const response = await fetch(`/api/users/${id}`, {
+    method: "DELETE",
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        setError(result.message);
+        return;
+    }
     setDeleteId(null);
-    load();
+    await load();
   }
 
-  const filtered = users.filter(
-    (u) =>
-      !search ||
-      u.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      (u.email ?? '').toLowerCase().includes(search.toLowerCase())
-  );
+   const filtered = users.filter((u) => {
+
+    const keyword = search.toLowerCase();
+
+    return (
+      u.full_name.toLowerCase().includes(keyword) ||
+      (u.email ?? "").toLowerCase().includes(keyword) ||
+      (u.phone ?? "").toLowerCase().includes(keyword)
+    );
+
+  });
 
   const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D3B]/30 focus:border-[#0B5D3B]';
 
   return (
-    <>
+    <ProtectedPage permission="manageUsers">
+      <>
       <Header
         title="Gestion des utilisateurs"
         subtitle="Administration des comptes de la plateforme"
@@ -155,6 +205,7 @@ export default function UsersPage() {
                   <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Rôle</th>
                   <th className="hidden md:table-cell text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Téléphone</th>
                   <th className="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">statut</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -183,6 +234,17 @@ export default function UsersPage() {
                         </button>
                       </div>
                     </td>
+                    <td className="px-5 py-4">{u.status === "active" ? (
+                        <span className="px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs">
+                        Actif
+                        </span>
+                        ) : (
+                        <span className="px-2 py-1 rounded-full bg-red-100 text-red-700 text-xs">
+
+                        Inactif
+                        </span>
+                        )}
+                        </td>
                   </tr>
                 ))}
               </tbody>
@@ -241,6 +303,26 @@ export default function UsersPage() {
               <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputClass} placeholder="+237 6XX XXX XXX" />
             </div>
           </div>
+          <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5"> Statut</label>
+              <select
+              value={form.status}
+              onChange={(e)=>
+              setForm({
+              ...form,
+              status:e.target.value as "active" | "inactive"
+              })
+              }
+              className={inputClass}
+              >
+              <option value="active">
+              Actif
+              </option>
+              <option value="inactive">
+              Inactif
+              </option>
+              </select>
+          </div>
         </div>
       </Modal>
 
@@ -258,6 +340,8 @@ export default function UsersPage() {
       >
         <p className="text-sm text-gray-600">Êtes-vous sûr de vouloir supprimer cet utilisateur ?</p>
       </Modal>
-    </>
+     </>
+     </ProtectedPage>
+
   );
 }

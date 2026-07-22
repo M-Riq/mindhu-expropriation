@@ -6,7 +6,7 @@ import { evaluateConstruction, formatCurrency } from '@/lib/calculations';
 import { ConstructionForm } from './ConstructionForm';
 import { Building2, Plus, Edit2, Trash2, Zap } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase/supabase';
 
 interface Props {
   dossier: Dossier;

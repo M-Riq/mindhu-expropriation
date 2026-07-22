@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase/supabase';
 import type { Project } from '@/types';
 import { Check, ChevronRight, User, MapPin, FolderOpen, ChevronDown } from 'lucide-react';
 

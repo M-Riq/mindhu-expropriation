@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase/supabase';
 import { formatCurrency } from '@/lib/calculations';
 import { exportToExcel } from '@/lib/exportExcel';
+import { exportExcel } from '@/lib/reports/exporters/excelExporter';
+import { buildDossiersReport } from '@/lib/reports/builders/buildDossierReport';
 import {
   FolderOpen,
   FileText,
@@ -83,7 +85,8 @@ export default function DashboardPage() {
     setExporting(true);
     setExportStatus('idle');
     try {
-      await exportToExcel();
+      const report = await buildDossiersReport()
+      await exportExcel(report);
       setExportStatus('success');
       setTimeout(() => setExportStatus('idle'), 4000);
     } catch {
@@ -309,7 +312,7 @@ export default function DashboardPage() {
 
             <div className="bg-gradient-to-br from-[#0B5D3B] to-[#0d6b45] rounded-xl p-5 text-white">
               <Building2 size={24} className="text-white/70 mb-3" />
-              <h3 className="font-semibold text-sm mb-1">MINDUH — Expropriation</h3>
+              <h3 className="font-semibold text-sm mb-1">MINHDU — Expropriation</h3>
               <p className="text-white/60 text-xs leading-relaxed">
                 Plateforme officielle de gestion des dossiers d'expropriation pour la construction.
               </p>

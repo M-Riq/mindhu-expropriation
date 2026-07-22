@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Header } from '@/components/layout/Header';
 import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase/supabase';
 import type { Dossier, Construction, PriceReference, DepreciationReference } from '@/types';
 import { InfoTab } from '@/components/dossiers/tabs/InfoTab';
 import { ConstructionsTab } from '@/components/dossiers/tabs/ConstructionsTab';

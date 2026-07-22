@@ -3,8 +3,10 @@
 import { useRef, useState } from 'react';
 import type { Construction, DepreciationReference, Dossier, PriceReference } from '@/types';
 import { evaluateConstruction, formatCurrency, formatNumber } from '@/lib/calculations';
-import { exportToExcel } from '@/lib/exportExcel';
+// import { exportToExcel } from '@/lib/exportExcel';
+import { exportExcel } from '@/lib/reports/exporters/excelExporter';
 import { Printer, Download, Building2, CheckCircle, AlertCircle } from 'lucide-react';
+import { buildSingleDossierReport } from '@/lib/reports/builders/buildSingleDossierReport';
 
 interface Props {
   dossier: Dossier;
@@ -22,7 +24,8 @@ export function ReportTab({ dossier, constructions, priceRefs, deprRefs }: Props
     setExporting(true);
     setExportStatus('idle');
     try {
-      await exportToExcel();
+      const report = await buildSingleDossierReport(dossier,constructions,priceRefs,deprRefs);
+      await exportExcel(report);
       setExportStatus('success');
       setTimeout(() => setExportStatus('idle'), 4000);
     } catch {
@@ -93,7 +96,7 @@ export function ReportTab({ dossier, constructions, priceRefs, deprRefs }: Props
             <div>
               <p className="text-white/60 text-xs uppercase tracking-widest mb-1">République du Cameroun</p>
               <h1 className="text-xl font-bold">Ministère de l'Habitat et du Développement Urbain</h1>
-              <p className="text-white/70 text-sm mt-1">Direction des Domaines et des Affaires Foncières</p>
+              
             </div>
             <div className="text-right">
               <Building2 size={40} className="text-white/30 mb-2 ml-auto" />

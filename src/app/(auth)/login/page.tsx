@@ -21,7 +21,7 @@ export default function LoginPage() {
     const err = await signIn(email, password);
     setLoading(false);
     if (err) {
-      setError('Identifiants incorrects. Veuillez réessayer.');
+      setError(err);
     } else {
       router.push('/dashboard');
     }

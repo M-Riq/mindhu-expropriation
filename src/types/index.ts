@@ -1,11 +1,16 @@
 export type UserRole = 'field_agent' | 'supervisor' | 'administrator';
 
+
+export type UserStatus = "active" | "inactive";
+
+
 export interface Profile {
   id: string;
   full_name: string;
   role: UserRole;
   phone: string | null;
   created_at: string;
+  status: UserStatus;
 }
 
 export interface Project {
@@ -35,7 +40,7 @@ export interface Dossier {
   village: string | null;
   created_by: string | null;
   created_at: string;
-  project?: Project;
+  project?: Project | null;
   constructions?: Construction[];
 }
 

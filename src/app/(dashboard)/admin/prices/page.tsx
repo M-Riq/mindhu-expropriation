@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
 import { Modal } from '@/components/ui/Modal';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase/supabase';
 import type { PriceReference } from '@/types';
 import { formatCurrency } from '@/lib/calculations';
 import { Plus, Edit2, Trash2, DollarSign } from 'lucide-react';

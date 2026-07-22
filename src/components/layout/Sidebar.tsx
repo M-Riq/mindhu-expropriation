@@ -3,6 +3,8 @@
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSidebar } from '../../contexts/SidebarContext';
+import type { Permission } from "@/auth/permissions";
+import type { Profile } from '@/types';
 import {
   LayoutDashboard,
   FolderOpen,
@@ -22,8 +24,12 @@ import {
 interface NavItem {
   label: string;
   path: string;
-  icon: React.ComponentType<{ size?: number | string; className?: string }>;
-  roles?: string[];
+  icon: React.ComponentType<{
+    size?: number | string;
+    className?: string;
+  }>;
+
+  permission?: Permission;
 }
 
 const navGroups: { title: string; items: NavItem[] }[] = [
@@ -47,19 +53,19 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         label: 'Utilisateurs',
         path: '/admin/users',
         icon: Users,
-        roles: ['administrator'],
+        permission:"manageUsers"
       },
       {
         label: 'Références de prix',
         path: '/admin/prices',
         icon: DollarSign,
-        roles: ['administrator'],
+        permission:"manageReferences"
       },
       {
         label: 'Coefficients de vétusté',
         path: '/admin/depreciation',
         icon: TrendingDown,
-        roles: ['administrator'],
+        permission:"manageReferences"
       },
     ],
   },
@@ -104,7 +110,7 @@ export function Sidebar() {
                 <Building2 size={20} className="text-white" />
               </div>
               <div>
-                <div className="text-white font-bold text-sm leading-tight">MINDUH</div>
+                <div className="text-white font-bold text-sm leading-tight">MINHDU</div>
                 <div className="text-white/60 text-xs leading-tight">Expropriation</div>
               </div>
             </div>
@@ -136,7 +142,7 @@ export function Sidebar() {
           </div>
           {isExpanded && (
             <div>
-              <div className="text-white font-bold text-sm leading-tight">MINDUH</div>
+              <div className="text-white font-bold text-sm leading-tight">MINHDU</div>
               <div className="text-white/60 text-xs leading-tight">Expropriation</div>
             </div>
           )}
@@ -150,9 +156,9 @@ export function Sidebar() {
         </button>
       </div>
 
-      <SidebarNav showLabels={showLabels} showGroupTitles={showGroupTitles} isActive={isActive} onNav={handleNav} profile={profile} />
+      <SidebarNav profile={profile} showLabels={showLabels} showGroupTitles={showGroupTitles} isActive={isActive} onNav={handleNav}  />
 
-      <SidebarFooter profile={profile} signOut={signOut} onNav={handleNav} showLabels={showLabels} />
+      <SidebarFooter  profile={profile} signOut={signOut} onNav={handleNav} showLabels={showLabels} />
     </aside>
   );
 }
@@ -168,14 +174,16 @@ function SidebarNav({
   showGroupTitles: boolean;
   isActive: (p: string) => boolean;
   onNav: (p: string) => void;
-  profile: any;
+  profile: Profile | null;
 }) {
+  const { can } = useAuth();
   return (
     <nav className={`flex-1 overflow-y-auto ${showLabels ? 'px-3' : 'px-2'} py-4 space-y-6`}>
       {navGroups.map((group) => {
+        
         const visibleItems = group.items.filter((item) => {
-          if (!item.roles) return true;
-          return profile && item.roles.includes(profile.role);
+          if (!item.permission) {return true;}
+          return can(item.permission);
         });
         if (visibleItems.length === 0) return null;
 
@@ -235,14 +243,15 @@ function SidebarFooter({
   onNav,
   showLabels,
 }: {
-  profile: any;
+  profile: Profile | null;
   signOut: () => void;
   onNav: (p: string) => void;
   showLabels: boolean;
 }) {
+  const { can } = useAuth();
   return (
     <div className="border-t border-white/10 p-3 space-y-1">
-      {profile?.role === 'administrator' && (
+      {can("manageUsers") && (
         <button
           onClick={() => onNav('/admin/users')}
           className={`w-full flex items-center ${showLabels ? 'gap-3 px-3' : 'justify-center'} py-2 rounded-lg text-sm text-white/60 hover:text-white hover:bg-white/10 transition-colors`}

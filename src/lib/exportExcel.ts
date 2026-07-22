@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import { supabase } from './supabase';
+import { supabase } from './supabase/supabase';
 import type { Construction, PriceReference, DepreciationReference } from '../types';
 import { evaluateConstruction } from './calculations';
 

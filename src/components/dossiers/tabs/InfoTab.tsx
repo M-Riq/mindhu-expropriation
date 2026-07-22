@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase/supabase';
 import type { Dossier } from '@/types';
 import { Edit2, Save, X, User, MapPin, FolderOpen, ChevronDown } from 'lucide-react';
 

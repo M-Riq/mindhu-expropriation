@@ -1,5 +1,6 @@
 {
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/users/create/route": "app/api/users/create/route.js",
   "/(dashboard)/dashboard/page": "app/(dashboard)/dashboard/page.js",
-  "/(dashboard)/dossiers/page": "app/(dashboard)/dossiers/page.js",
-  "/(dashboard)/dossiers/[id]/page": "app/(dashboard)/dossiers/[id]/page.js"
+  "/(dashboard)/admin/users/page": "app/(dashboard)/admin/users/page.js"
 }
